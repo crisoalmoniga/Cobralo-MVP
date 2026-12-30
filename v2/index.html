@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<title>Cobralo</title>
+<meta name="claude:search" content="Calculadora de precios y presupuestos para freelancers argentinos. Se cargan metas, gastos y horas para obtener un valor hora, se describe un trabajo de edición de video y se arma un presupuesto para enviar. Fondo claro, turquesa y azul noche.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Calculá cuánto cobrar por un trabajo y armá el presupuesto para tu cliente.">
+<link rel="icon" type="image/png" href="img/icono.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header>
+  <span class="marca"><img src="img/icono.png" alt="" width="40" height="40">Cobralo</span>
+  <nav aria-label="Pasos">
+    <button type="button" id="ir-hora" data-ir="hora">Tu hora</button>
+    <button type="button" id="ir-trabajo" data-ir="trabajo">El trabajo</button>
+    <button type="button" id="ir-presupuesto" data-ir="presupuesto">Presupuesto</button>
+  </nav>
+</header>
+
+<main>
+  <section id="paso-hora" class="paso">
+    <div class="panel">
+      <h1>¿Cuánto vale tu hora?</h1>
+      <p class="bajada">Lo cargás una sola vez y sirve para todos tus trabajos.</p>
+      <p class="ejemplo" id="aviso-ejemplo">Los números cargados son de ejemplo. Cambialos por los tuyos.</p>
+
+      <h2>Lo que querés que te quede por mes</h2>
+      <div class="fila">
+        <label for="metaMinima">Como mínimo<span class="campo"><i>$</i><input id="metaMinima" inputmode="numeric"></span></label>
+        <label for="metaIdeal">Lo ideal<span class="campo"><i>$</i><input id="metaIdeal" inputmode="numeric"></span></label>
+      </div>
+
+      <h2>Horas para clientes en una semana normal</h2>
+      <div class="fila">
+        <label for="horasSemana">De lunes a viernes<span class="campo"><input id="horasSemana" inputmode="decimal"><i>horas</i></span></label>
+        <label for="horasFinde">Sábado y domingo<span class="campo"><input id="horasFinde" inputmode="decimal"><i>horas</i></span></label>
+      </div>
+      <label for="noCobrable">Tiempo que se va en mensajes, presupuestos y cobros<span class="campo corto"><input id="noCobrable" inputmode="decimal"><i>%</i></span></label>
+
+      <h2>Gastos fijos de trabajo por mes</h2>
+      <p class="ayuda">Si algo lo compartís con tu casa u otro proyecto, poné qué parte usás para clientes.</p>
+      <div id="gastos"></div>
+      <button type="button" class="secundario" id="agregar-gasto">Agregar gasto</button>
+
+      <h2>Equipos</h2>
+      <div class="fila">
+        <label for="equiposValor">Lo que costaría reponerlos<span class="campo"><i>$</i><input id="equiposValor" inputmode="numeric"></span></label>
+        <label for="equiposMeses">Cuánto te duran<span class="campo"><input id="equiposMeses" inputmode="numeric"><i>meses</i></span></label>
+      </div>
+
+      <details>
+        <summary>Más opciones</summary>
+        <label for="comisiones">Comisiones e impuestos sobre lo que facturás<span class="campo corto"><input id="comisiones" inputmode="decimal"><i>%</i></span></label>
+        <label for="horasMinimas">Mínimo de horas a cobrar por trabajo<span class="campo corto"><input id="horasMinimas" inputmode="decimal"><i>horas</i></span></label>
+      </details>
+    </div>
+    <aside class="resultado"><div id="res-hora"></div></aside>
+  </section>
+
+  <section id="paso-trabajo" class="paso" hidden>
+    <div class="panel">
+      <h1>¿Qué te pidieron?</h1>
+      <p class="bajada">Contestá lo que sabés del trabajo. Las horas las estima Cobralo.</p>
+      <label for="rubro">Rubro<select id="rubro"></select></label>
+      <div id="campos"></div>
+      <fieldset>
+        <legend>¿Se da alguna de estas?</legend>
+        <div id="motivos" class="casillas columna"></div>
+      </fieldset>
+      <div id="ref-ia" hidden>
+        <label for="precioReferencia">¿Ya sabés cuánto vale este resultado para tus clientes? (opcional, sin gastos)<span class="campo"><i>$</i><input id="precioReferencia" inputmode="numeric"></span></label>
+      </div>
+      <details>
+        <summary>Mis tiempos</summary>
+        <p class="ayuda">Son horas de arranque. Ajustalas a tu ritmo.</p>
+        <div id="tiempos"></div>
+        <button type="button" class="secundario" id="reset-tiempos">Volver a los valores iniciales</button>
+      </details>
+    </div>
+    <aside class="resultado"><div id="res-trabajo"></div></aside>
+  </section>
+
+  <section id="paso-presupuesto" class="paso" hidden>
+    <div class="panel no-imprimir">
+      <h1>Armá el presupuesto</h1>
+      <p class="bajada">Tu cliente ve el precio y qué incluye. Las horas quedan para vos.</p>
+      <fieldset>
+        <legend>¿Qué precio le pasás?</legend>
+        <div id="opciones-precio"></div>
+      </fieldset>
+      <p class="alerta" id="alerta-piso" role="status" hidden></p>
+      <div class="fila">
+        <label for="miNombre">Tu nombre o estudio<input id="miNombre" autocomplete="organization"></label>
+        <label for="cliente">Cliente<input id="cliente"></label>
+      </div>
+      <label for="proyecto">Proyecto<input id="proyecto"></label>
+      <div class="fila">
+        <label for="sena">Seña para empezar<span class="campo"><input id="sena" inputmode="decimal"><i>%</i></span></label>
+        <label for="validez">Vale por<span class="campo"><input id="validez" inputmode="numeric"><i>días</i></span></label>
+      </div>
+      <label for="notas">Aclaraciones<textarea id="notas" rows="3"></textarea></label>
+      <div class="acciones">
+        <button type="button" id="copiar">Copiar para WhatsApp</button>
+        <button type="button" class="secundario" id="imprimir">Guardar como PDF</button>
+      </div>
+      <p id="aviso-copia" role="status"></p>
+    </div>
+    <article class="hoja" id="hoja" aria-label="Vista previa del presupuesto"></article>
+  </section>
+</main>
+
+<button type="button" id="barra" data-ir="presupuesto" hidden></button>
+<footer>
+  <p>Tus datos quedan guardados solo en este navegador. <button type="button" class="enlace" id="borrar">Borrar todo</button></p>
+  <p>Los precios son una guía para decidir, no una tarifa oficial.</p>
+</footer>
+<script src="js/formula.js"></script>
+<script src="js/plantillas.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
